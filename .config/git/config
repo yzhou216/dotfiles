@@ -78,5 +78,14 @@
 	enabled = true
 	autoUpdate = true
 
+# gh as the credential helper for GitHub, found through PATH so that it
+# keeps working after gh is updated and the old store path is collected
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+
 [include]
 	path = ~/.config/git/local
