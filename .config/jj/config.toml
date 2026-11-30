@@ -3,5 +3,5 @@ default-command = "log"
 paginate = "never"
 
 [user]
-email = "yiyuzhou19@gmail.com"
+email = "yiyu@yiyuzhou.io"
 name = "Yiyu Zhou"
