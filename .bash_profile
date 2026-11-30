@@ -48,7 +48,8 @@ export XCURSOR_SIZE="24";
 # QT programs settings
 export QT_QPA_PLATFORMTHEME=qt5ct
 
-# Autostart Wayland compositor
-if uwsm check may-start; then
+# Autostart Wayland compositor where uwsm is installed, which leaves out the
+# Macs and router
+if command -v uwsm >/dev/null && uwsm check may-start; then
   exec uwsm start -- river
 fi
