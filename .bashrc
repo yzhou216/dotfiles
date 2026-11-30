@@ -48,16 +48,9 @@ alias python3='rustpython'
 
 alias 'nh-switch'='nh os switch -- --impure'
 nixos-switch() {
-  cd ~/.config/flake || exit 1
-
-  local rebuild_cmd="nixos-rebuild switch --flake . --impure"
-  if [ -x "$(command -v doas)" ]; then
-    doas "$rebuild_cmd"
-  else
-    sudo "$rebuild_cmd"
-  fi
-
-  cd - || exit 1
+  local root=sudo
+  command -v doas >/dev/null && root=doas
+  "$root" nixos-rebuild switch --flake ~/.config/flake --impure
 }
 
 # Update package from the root of Nixpkgs repo
