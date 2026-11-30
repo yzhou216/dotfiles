@@ -53,5 +53,5 @@ borders &
 
 # Run on login
 Tailscale rungui &
-open /Applications/Swift\ Quit.app
+open -a 'Swift Quit'
 open /Applications/Scroll\ Reverser.app
