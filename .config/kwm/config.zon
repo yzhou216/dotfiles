@@ -584,22 +584,30 @@
             .{
                 .keysym = "XF86AudioMedia",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "play-pause" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris PlayPause",
+                } } } },
             },
             .{
                 .keysym = "XF86AudioPlay",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "play-pause" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris PlayPause",
+                } } } },
             },
             .{
                 .keysym = "XF86AudioPrev",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "previous" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris Previous",
+                } } } },
             },
             .{
                 .keysym = "XF86AudioNext",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "next" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris Next",
+                } } } },
             },
             .{
                 .keysym = "XF86MonBrightnessUp",
@@ -641,25 +649,33 @@
                 .mode = "lock",
                 .keysym = "XF86AudioMedia",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "play-pause" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris PlayPause",
+                } } } },
             },
             .{
                 .mode = "lock",
                 .keysym = "XF86AudioPlay",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "play-pause" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris PlayPause",
+                } } } },
             },
             .{
                 .mode = "lock",
                 .keysym = "XF86AudioPrev",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "previous" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris Previous",
+                } } } },
             },
             .{
                 .mode = "lock",
                 .keysym = "XF86AudioNext",
                 .modifiers = .{},
-                .event = .{ .click = .{ .pressed = .{ .spawn = .{ .argv = .{ "playerctl", "next" } } } } },
+                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{
+                    .cmd = "$HOME/.config/kwm/mpris Next",
+                } } } },
             },
             .{
                 .mode = "lock",

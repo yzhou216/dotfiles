@@ -1,0 +1,11 @@
+#!/bin/sh
+
+# Call a method of the MPRIS player interface, such as PlayPause, Previous
+# or Next, on the first media player of the session bus.  Without a player
+# it does nothing.
+
+player=$(busctl --user --no-legend list |
+  awk '$1 ~ /^org\.mpris\.MediaPlayer2\./ { print $1; exit }')
+[ -n "$player" ] || exit 0
+exec busctl --user call "$player" /org/mpris/MediaPlayer2 \
+  org.mpris.MediaPlayer2.Player "$1"
