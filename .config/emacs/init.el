@@ -608,4 +608,10 @@ the call."
 ;; Restart Emacs
 (use-package restart-emacs :ensure t)
 
+(use-package cflat-ts-mode
+  :vc (:url "https://github.com/yzhou216/tree-sitter-cflat"
+       :lisp-dir "emacs"
+       :rev :newest)
+  :defer t)
+
 ;;; init.el ends here
