@@ -705,10 +705,6 @@
         .{ .app_id = .{ .str = "xdg-desktop-portal-gtk" }, .floating = true },
         // make alacritty swallowable
         .{ .app_id = .{ .str = "alacritty" }, .is_terminal = true },
-        // float windows with app-id starting with "float" and title "foo"
-        .{ .app_id = .{ .str = "^float.*", .regex = true }, .title = .{ .str = "foo" }, .floating = true },
-        // client-side decorations for app-id "bar"
-        .{ .app_id = .{ .str = "bar" }, .decoration = .csd },
     },
 
     .output_rules = .{},
