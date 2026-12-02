@@ -1,6 +1,6 @@
 set completion-ignore-case
 set editing-mode vi
 
-# Enable Readline not waiting for additional input when a key is
-# pressed.  Needed for the mappings below.
+# Switch to vi command mode on Esc at once, instead of waiting 500 ms for a
+# longer key sequence
 set keyseq-timeout 0
