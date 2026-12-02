@@ -81,8 +81,14 @@ vim.lsp.enable(vim.iter(servers)
 -- show diagnostics at the end of the line, as before Neovim 0.11
 vim.diagnostic.config({ virtual_text = true })
 
--- go to the definition with gd, as lsp-zero mapped it, and complete
--- automatically in buffers with a language server
+-- complete while typing, with items from the language server ('omnifunc')
+-- first and then a few words from the current and the other buffers
+vim.o.autocomplete = true
+vim.o.complete = "o,.^5,w^5,b^5,u^5"
+vim.o.completeopt = "menuone,noselect,popup"
+
+-- go to the definition with gd, as lsp-zero mapped it, and let the
+-- language server expand snippets and apply the edits of accepted items
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("config.lsp", {}),
   callback = function(ev)
@@ -91,19 +97,40 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buf = ev.buf })
     end
     if client:supports_method("textDocument/completion") then
-      vim.bo[ev.buf].completeopt = "menuone,noselect,popup"
-      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+      vim.lsp.completion.enable(true, client.id, ev.buf)
     end
   end,
 })
 
--- accept the selected completion item, or the first one if none is
--- selected, with <CR> or <Tab>; otherwise <Tab> still jumps to the next
--- snippet placeholder like the default mapping
-local accept = [[complete_info(["selected"]).selected == -1 ? "\<C-n>\<C-y>" : "\<C-y>"]]
-local jump = [[v:lua.vim.snippet.active(#{direction: 1}) ? "\<Cmd>lua vim.snippet.jump(1)\<CR>"]]
-vim.keymap.set("i", "<CR>", "pumvisible() ? " .. accept .. [[ : "\<CR>"]], { expr = true, replace_keycodes = false })
-vim.keymap.set("i", "<Tab>", "pumvisible() ? " .. accept .. " : " .. jump .. [[ : "\<Tab>"]], { expr = true, replace_keycodes = false })
+-- whether a language server completes in the current buffer
+local function lsp_completes()
+  return #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/completion" }) > 0
+end
+
+-- accept the selected completion item with <CR>, or the first one where a
+-- language server completes, as nvim-cmp did; elsewhere <CR> accepts only
+-- an item picked with <C-n> or <C-p>, so that it still ends lines of text
+vim.keymap.set("i", "<CR>", function()
+  if vim.fn.pumvisible() == 0 then
+    return "<CR>"
+  elseif vim.fn.complete_info({ "selected" }).selected ~= -1 then
+    return "<C-y>"
+  elseif lsp_completes() then
+    return "<C-n><C-y>"
+  end
+  return "<CR>"
+end, { expr = true })
+
+-- accept the selected completion item, or the first one, with <Tab>;
+-- otherwise jump to the next snippet placeholder like the default mapping
+vim.keymap.set("i", "<Tab>", function()
+  if vim.fn.pumvisible() == 1 then
+    return vim.fn.complete_info({ "selected" }).selected == -1 and "<C-n><C-y>" or "<C-y>"
+  elseif vim.snippet.active({ direction = 1 }) then
+    return "<Cmd>lua vim.snippet.jump(1)<CR>"
+  end
+  return "<Tab>"
+end, { expr = true })
 
 -- request completion from language servers
 vim.keymap.set("i", "<C-Space>", function()
