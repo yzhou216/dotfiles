@@ -1,4 +1,4 @@
-.PHONY: default install clean sync
+.PHONY: default install update uninstall clean sync
 
 default:
 	@# vim-plug
