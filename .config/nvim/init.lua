@@ -69,6 +69,9 @@ vim.lsp.enable({
   "vimls",
 })
 
+-- show diagnostics at the end of the line, as before Neovim 0.11
+vim.diagnostic.config({ virtual_text = true })
+
 -- autocompletion from language servers
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("config.lsp", {}),
