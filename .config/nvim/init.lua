@@ -35,12 +35,12 @@ vim.pack.add({
   github("christoomey/vim-tmux-navigator"), -- vim tmux navigator
 })
 
--- improve vim-gitgutter colors, in GUI colors too for 'termguicolors'
+-- color the vim-gitgutter signs like the diff groups of the color scheme
 vim.api.nvim_set_hl(0, "SignColumn", {})
-vim.api.nvim_set_hl(0, "GitGutterAdd", { ctermfg = "green", fg = "Green" })
-vim.api.nvim_set_hl(0, "GitGutterChange", { ctermfg = "yellow", fg = "Yellow" })
-vim.api.nvim_set_hl(0, "GitGutterDelete", { ctermfg = "red", fg = "Red" })
-vim.api.nvim_set_hl(0, "GitGutterChangeDelete", { ctermfg = "yellow", fg = "Yellow" })
+vim.api.nvim_set_hl(0, "GitGutterAdd", { link = "Added" })
+vim.api.nvim_set_hl(0, "GitGutterChange", { link = "Changed" })
+vim.api.nvim_set_hl(0, "GitGutterDelete", { link = "Removed" })
+vim.api.nvim_set_hl(0, "GitGutterChangeDelete", { link = "Changed" })
 
 -- hunk jumping: gitgutter
 vim.keymap.set("n", "<Leader>gj", "<Cmd>GitGutterNextHunk<CR>")
