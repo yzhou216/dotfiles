@@ -27,7 +27,6 @@ local function github(repo)
 end
 
 vim.pack.add({
-  github("github/copilot.vim"), -- GitHub Copilot
   github("airblade/vim-gitgutter"), -- show git diff in gutter
   github("neovim/nvim-lspconfig"), -- configurations for language servers
   github("junegunn/fzf"), -- fuzzy finder: fzf
@@ -100,8 +99,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 -- accept the selected completion item, or the first one if none is
 -- selected, with <CR> or <Tab>; otherwise <Tab> still jumps to the next
--- snippet placeholder like the default mapping, and copilot.vim falls back
--- to this <Tab> mapping when it has no suggestion to accept
+-- snippet placeholder like the default mapping
 local accept = [[complete_info(["selected"]).selected == -1 ? "\<C-n>\<C-y>" : "\<C-y>"]]
 local jump = [[v:lua.vim.snippet.active(#{direction: 1}) ? "\<Cmd>lua vim.snippet.jump(1)\<CR>"]]
 vim.keymap.set("i", "<CR>", "pumvisible() ? " .. accept .. [[ : "\<CR>"]], { expr = true, replace_keycodes = false })
@@ -111,9 +109,6 @@ vim.keymap.set("i", "<Tab>", "pumvisible() ? " .. accept .. " : " .. jump .. [[ 
 vim.keymap.set("i", "<C-Space>", function()
   vim.lsp.completion.get()
 end)
-
--- disable GitHub Copilot by default on startup
-vim.g.copilot_enabled = false
 
 -- fuzzy search files: fzf
 vim.keymap.set("n", "<Leader>fs", "<Cmd>Files!<CR>")
