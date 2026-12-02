@@ -144,7 +144,7 @@ Plug 'junegunn/fzf.vim'
 
 Plug 'lervag/vimtex' " VimTeX
 
-Plug 'kylelaker/riscv.vim' " RISC-V assembly syntax highlighting
+Plug 'laurelmay/riscv.vim' " RISC-V assembly syntax highlighting
 
 Plug 'christoomey/vim-tmux-navigator' " vim tmux navigator
 call plug#end()
