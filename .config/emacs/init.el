@@ -605,9 +605,6 @@ the call."
     "t" 'go-ts-mode-test-function-at-point
     "T" 'go-ts-mode-test-this-package))
 
-;; Restart Emacs
-(use-package restart-emacs :ensure t)
-
 (use-package cflat-ts-mode
   :vc (:url "https://github.com/yzhou216/tree-sitter-cflat"
        :lisp-dir "emacs"
