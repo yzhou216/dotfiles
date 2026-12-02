@@ -75,6 +75,13 @@ augroup extra_whitespace
   au BufWinLeave * call clearmatches()
 augroup END
 
+" packages that Neovim has built in
+if !has('nvim')
+  packadd! editorconfig		" apply .editorconfig files
+  packadd! comment		" toggle comments with gc and gcc
+  packadd! matchit		" jump between keywords and tags with %
+endif
+
 " enhancement for netrw
 packadd! netrw		" load netrw package so netrw_gitignore#Hide is available
 let g:netrw_banner=0		" disable banner
