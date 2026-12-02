@@ -87,14 +87,18 @@ vim.o.autocomplete = true
 vim.o.complete = "o,.^5,w^5,b^5,u^5"
 vim.o.completeopt = "menuone,noselect,popup"
 
--- go to the definition with gd, as lsp-zero mapped it, and let the
--- language server expand snippets and apply the edits of accepted items
+-- go to the definition with gd and to the declaration with gD, as lsp-zero
+-- mapped them, and let the language server expand snippets and apply the
+-- edits of accepted items
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("config.lsp", {}),
   callback = function(ev)
     local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
     if client:supports_method("textDocument/definition") then
       vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buf = ev.buf })
+    end
+    if client:supports_method("textDocument/declaration") then
+      vim.keymap.set("n", "gD", vim.lsp.buf.declaration, { buf = ev.buf })
     end
     if client:supports_method("textDocument/completion") then
       vim.lsp.completion.enable(true, client.id, ev.buf)
