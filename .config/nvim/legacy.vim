@@ -47,9 +47,9 @@ hi clear CursorLine
 hi CursorLine ctermbg=236
 
 " enable thin cursor in insert mode
-let &t_SI = "\<Esc>]50;CursorShape=1\x7"
-let &t_SR = "\<Esc>]50;CursorShape=2\x7"
-let &t_EI = "\<Esc>]50;CursorShape=0\x7"
+let &t_SI = "\<Esc>[6 q"		" steady bar in insert mode
+let &t_SR = "\<Esc>[4 q"		" steady underline in replace mode
+let &t_EI = "\<Esc>[2 q"		" steady block otherwise
 set ttimeout
 set ttimeoutlen=1
 
