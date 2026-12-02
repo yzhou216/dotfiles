@@ -1,0 +1,35 @@
+[[language]]
+name = "html"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--html-formatter-enabled=true", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
+
+[[language]]
+name = "css"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
+
+[[language]]
+name = "javascript"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
+
+[[language]]
+name = "jsx"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
+
+[[language]]
+name = "typescript"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
+
+[[language]]
+name = "tsx"
+language-servers = ["biome-lsp-proxy"]
+formatter = { command = "biome", args = ["format", "--stdin-file-path=%{buffer_name}"] }
+auto-format = true
