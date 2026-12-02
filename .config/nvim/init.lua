@@ -3,7 +3,12 @@ local legacy_vimrc = vim.fn.stdpath("config") .. "/legacy.vim"
 vim.cmd.source(legacy_vimrc)
 
 vim.opt.mouse = "" -- disable mouse support
-vim.cmd("autocmd TermOpen * startinsert") -- start terminal emulator in insert mode
+
+-- start terminal emulator in insert mode
+vim.api.nvim_create_autocmd("TermOpen", {
+  group = vim.api.nvim_create_augroup("config.terminal", {}),
+  command = "startinsert",
+})
 
 -- build the fzf binary whenever vim.pack installs or updates fzf
 vim.api.nvim_create_autocmd("PackChanged", {
@@ -39,8 +44,8 @@ vim.api.nvim_set_hl(0, "GitGutterDelete", { ctermfg = "red", fg = "Red" })
 vim.api.nvim_set_hl(0, "GitGutterChangeDelete", { ctermfg = "yellow", fg = "Yellow" })
 
 -- hunk jumping: gitgutter
-vim.api.nvim_set_keymap('n', '<Leader>gj', ':GitGutterNextHunk<CR>', { noremap = true, silent = true })
-vim.api.nvim_set_keymap('n', '<Leader>gk', ':GitGutterPrevHunk<CR>', { noremap = true, silent = true })
+vim.keymap.set("n", "<Leader>gj", "<Cmd>GitGutterNextHunk<CR>")
+vim.keymap.set("n", "<Leader>gk", "<Cmd>GitGutterPrevHunk<CR>")
 
 -- language servers from the workstation module of the NixOS and nix-darwin
 -- flake and from the dev shell of this repository (lua_ls, vimls);
@@ -94,4 +99,4 @@ end)
 vim.g.copilot_enabled = false
 
 -- fuzzy search files: fzf
-vim.api.nvim_set_keymap('n', '<Leader>fs', ':Files!<CR>', {noremap = true, silent = true})
+vim.keymap.set("n", "<Leader>fs", "<Cmd>Files!<CR>")
