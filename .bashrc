@@ -79,7 +79,6 @@ nsh() {
 }
 
 # set VIM as default editor
-#export VISUAL=vim
 export VISUAL=vim
 export EDITOR="$VISUAL"
 
