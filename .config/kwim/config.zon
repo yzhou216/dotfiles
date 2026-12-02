@@ -1,8 +1,11 @@
 .{
-    // match the Logitech wheel mouse: lower the scroll factor so the
-    // wheel does not scroll too far per notch
+    // lower the scroll factor so the Logitech wheel does not scroll too far
+    // per notch; keyd grabs the mouse (it also reports keyboard keys) and
+    // re-emits its pointer events through the keyd virtual pointer, so target
+    // that device, and keep the mouse rule for when keyd is not in the way
     .input_device_rules = .{
-        .{ .name = .{ .str = ".*[Mm]ouse.*", .regex = true }, .scroll_factor = 0.5 },
+        .{ .name = .{ .str = "keyd virtual pointer" }, .scroll_factor = 0.35 },
+        .{ .name = .{ .str = ".*[Mm]ouse.*", .regex = true }, .scroll_factor = 0.35 },
     },
 
     // natural scrolling on the internal touchpad, matching previous macOS
