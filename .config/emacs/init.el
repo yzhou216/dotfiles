@@ -552,8 +552,8 @@
     "gs"  'magit-status
     "gj"  'diff-hl-next-hunk
     "gk"  'diff-hl-previous-hunk
-    "s"   'yiyu/flyspell-toggle
-    "p"   'perspective-map :which-key "perspective"
+    "s"   'flyspell-mode
+    "p"   '(perspective-map :which-key "perspective")
     "P"   'persp-list-buffers
     "R"   'restart-emacs)
 
