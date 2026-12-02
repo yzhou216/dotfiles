@@ -69,7 +69,7 @@ nsh() {
     return 1
   fi
 
-  packages=()
+  local packages=()
   for package in "$@"; do
     packages+=("nixpkgs#$package")
   done
@@ -91,7 +91,7 @@ fi
 cat() {
   if [ $# -eq 0 ]; then
     command cat
-  elif [ -t 1 ] && [ -f "$1" ]; then
+  elif [ $# -eq 1 ] && [ -t 1 ] && [ -f "$1" ]; then
     source-highlight -f esc -i "$1" 2>/dev/null || command cat "$@"
   else
     command cat "$@"
