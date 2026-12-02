@@ -9,8 +9,9 @@
         .{ "kanshi" },
         // notification daemon: fnott
         .{ "fnott" },
-        // update D-Bus activation environment
-        .{ "dbus-update-activation-environment", "--systemd", "DISPLAY", "WAYLAND_DISPLAY", "XDG_CURRENT_DESKTOP" },
+        // export WAYLAND_DISPLAY and DISPLAY to the activation environment
+        // and tell uwsm that the session is ready
+        .{ "uwsm", "finalize" },
         // built-in status bar clock writer (replaces yambar).
         // NOTE: the fifo must already exist before kwm starts, otherwise the
         // bar's fifo open races this child process and never retries.
