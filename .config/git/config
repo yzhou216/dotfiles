@@ -80,6 +80,12 @@ gi"
 	enabled = true
 	autoUpdate = true
 
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+
 # gh as the credential helper for GitHub, found through PATH so that it
 # keeps working after gh is updated and the old store path is collected
 [credential "https://github.com"]
