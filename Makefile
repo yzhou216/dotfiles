@@ -21,8 +21,8 @@ install:
 	stow .
 
 update:
-	mkdir -p ~/.librewolf/native-messaging-hosts
-	ff2mpv-rust manifest > ~/.librewolf/native-messaging-hosts/ff2mpv.json
+	mkdir -p ~/.mozilla/native-messaging-hosts
+	ff2mpv-rust manifest > ~/.mozilla/native-messaging-hosts/ff2mpv.json
 
 uninstall:
 	stow -D .
