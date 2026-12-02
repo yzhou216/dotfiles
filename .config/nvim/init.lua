@@ -5,64 +5,30 @@ vim.cmd.source(legacy_vimrc)
 vim.opt.mouse = "" -- disable mouse support
 vim.cmd("autocmd TermOpen * startinsert") -- start terminal emulator in insert mode
 
--- bootstrap lazy.nvim
-local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
-if not vim.loop.fs_stat(lazypath) then
-  vim.fn.system({
-    "git",
-    "clone",
-    "--filter=blob:none",
-    "https://github.com/folke/lazy.nvim.git",
-    "--branch=stable", -- latest stable release
-    lazypath,
-  })
+-- build the fzf binary whenever vim.pack installs or updates fzf
+vim.api.nvim_create_autocmd("PackChanged", {
+  group = vim.api.nvim_create_augroup("config.pack", {}),
+  callback = function(ev)
+    local data = ev.data
+    if data.spec.name == "fzf" and (data.kind == "install" or data.kind == "update") then
+      vim.system({ "./install", "--bin" }, { cwd = data.path }):wait()
+    end
+  end,
+})
+
+-- plugins, managed by the built-in vim.pack
+local function github(repo)
+  return "https://github.com/" .. repo
 end
-vim.opt.rtp:prepend(lazypath)
 
--- plugins
-require("lazy").setup({
-  'github/copilot.vim', -- GitHub Copilot
-  'airblade/vim-gitgutter', -- show git diff in gutter
-  {
-    'VonHeikemen/lsp-zero.nvim',
-    branch = 'v2.x',
-    dependencies = {
-      -- LSP Support
-      {'neovim/nvim-lspconfig'},
-      {'williamboman/mason.nvim'},
-      {'williamboman/mason-lspconfig.nvim'},
-
-      -- Autocompletion
-      {'hrsh7th/nvim-cmp'},
-      {'hrsh7th/cmp-nvim-lsp'},
-      {'L3MON4D3/LuaSnip'},
-    }
-  },
-  {
-    -- fuzzy finder: fzf
-    'junegunn/fzf',
-    on = {'FZF', 'Files', 'Rg'},
-    run = function() vim.cmd('call fzf#install()') end
-  },
-  'junegunn/fzf.vim',
-  'kylelaker/riscv.vim', -- RISC-V assembly syntax highlighting
-  {
-    "christoomey/vim-tmux-navigator",
-    cmd = {
-      "TmuxNavigateLeft",
-      "TmuxNavigateDown",
-      "TmuxNavigateUp",
-      "TmuxNavigateRight",
-      "TmuxNavigatePrevious",
-    },
-    keys = {
-      { "<c-h>", "<cmd><C-U>TmuxNavigateLeft<cr>" },
-      { "<c-j>", "<cmd><C-U>TmuxNavigateDown<cr>" },
-      { "<c-k>", "<cmd><C-U>TmuxNavigateUp<cr>" },
-      { "<c-l>", "<cmd><C-U>TmuxNavigateRight<cr>" },
-      { "<c-\\>", "<cmd><C-U>TmuxNavigatePrevious<cr>" },
-    },
-  }
+vim.pack.add({
+  github("github/copilot.vim"), -- GitHub Copilot
+  github("airblade/vim-gitgutter"), -- show git diff in gutter
+  github("neovim/nvim-lspconfig"), -- configurations for language servers
+  github("junegunn/fzf"), -- fuzzy finder: fzf
+  github("junegunn/fzf.vim"),
+  github("laurelmay/riscv.vim"), -- RISC-V assembly syntax highlighting
+  github("christoomey/vim-tmux-navigator"), -- vim tmux navigator
 })
 
 -- improve vim-gitgutter colors
@@ -76,47 +42,53 @@ vim.api.nvim_set_hl(0, 'GitGutterChangeDelete', {ctermfg='yellow'})
 vim.api.nvim_set_keymap('n', '<Leader>gj', ':GitGutterNextHunk<CR>', { noremap = true, silent = true })
 vim.api.nvim_set_keymap('n', '<Leader>gk', ':GitGutterPrevHunk<CR>', { noremap = true, silent = true })
 
-local lsp = require('lsp-zero').preset({})
-
-lsp.on_attach(function(client, bufnr)
-  lsp.default_keymaps({buffer = bufnr})
-end)
-
-lsp.setup()
-
--- nvim-cmp autocompletion
-local cmp = require'cmp'
-
-cmp.setup({
-  mapping = {
-    ['<C-n>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_next_item()
-      else
-        fallback()
-      end
-    end),
-    ['<C-p>'] = cmp.mapping(function(fallback)
-      if cmp.visible() then
-        cmp.select_prev_item()
-      else
-        fallback()
-      end
-    end),
-    ['<C-d>'] = cmp.mapping.scroll_docs(-4),
-    ['<C-f>'] = cmp.mapping.scroll_docs(4),
-    ['<C-Space>'] = cmp.mapping.complete(),
-    ['<C-e>'] = cmp.mapping.close(),
-    ['<CR>'] = cmp.mapping.confirm({
-      behavior = cmp.ConfirmBehavior.Replace,
-      select = true,
-    }),
-    ['<Tab>'] = cmp.mapping.confirm({
-      behavior = cmp.ConfirmBehavior.Replace,
-      select = true,
-    }),
-  },
+-- language servers from the workstation module of the NixOS and nix-darwin
+-- flake and from the dev shell of this repository (lua_ls, vimls);
+-- vim.lsp.enable() skips those that are not on PATH
+vim.lsp.enable({
+  "bashls",
+  "clangd",
+  "cssls",
+  "gopls",
+  "hls",
+  "html",
+  "jdtls",
+  "jsonls",
+  "lua_ls",
+  "marksman",
+  "nil_ls",
+  "pylyzer",
+  "rust_analyzer",
+  "sqls",
+  "texlab",
+  "vimls",
 })
+
+-- autocompletion from language servers
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("config.lsp", {}),
+  callback = function(ev)
+    local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+    if client:supports_method("textDocument/completion") then
+      vim.bo[ev.buf].completeopt = "menuone,noselect,popup"
+      vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
+    end
+  end,
+})
+
+-- accept the selected completion item, or the first one if none is
+-- selected, with <CR> or <Tab>; otherwise <Tab> still jumps to the next
+-- snippet placeholder like the default mapping, and copilot.vim falls back
+-- to this <Tab> mapping when it has no suggestion to accept
+local accept = [[complete_info(["selected"]).selected == -1 ? "\<C-n>\<C-y>" : "\<C-y>"]]
+local jump = [[v:lua.vim.snippet.active(#{direction: 1}) ? "\<Cmd>lua vim.snippet.jump(1)\<CR>"]]
+vim.keymap.set("i", "<CR>", "pumvisible() ? " .. accept .. [[ : "\<CR>"]], { expr = true, replace_keycodes = false })
+vim.keymap.set("i", "<Tab>", "pumvisible() ? " .. accept .. " : " .. jump .. [[ : "\<Tab>"]], { expr = true, replace_keycodes = false })
+
+-- request completion from language servers
+vim.keymap.set("i", "<C-Space>", function()
+  vim.lsp.completion.get()
+end)
 
 -- disable GitHub Copilot by default on startup
 vim.g.copilot_enabled = false
