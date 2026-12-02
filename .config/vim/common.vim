@@ -9,7 +9,7 @@ syntax on			" enable syntax highlighting
 
 set updatetime=100		" set updatetime to 100 milliseconds (0.1 s)
 
-set cindent			" enable automatic indentation
+set autoindent			" keep the indentation of the previous line
 
 " set default indentation to 8 characters tabs
 set tabstop=8
