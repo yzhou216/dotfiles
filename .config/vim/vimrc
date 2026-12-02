@@ -98,9 +98,9 @@ nnoremap <SPACE> <Nop>
 let mapleader=" "
 
 " terminal emulator
-nnoremap <Leader>sh :terminal<CR>
-nnoremap <Leader>shs :split<CR>:wincmd j<CR>:term<CR>
-nnoremap <Leader>sht :tabnew<CR>:term<CR>
+nnoremap <Leader>sh :terminal ++curwin<CR>
+nnoremap <Leader>shs :below terminal<CR>
+nnoremap <Leader>sht :tab terminal<CR>
 
 " GNU Debugger
 nnoremap <Leader>gdb :Termdebug<CR>shell ls<CR>
