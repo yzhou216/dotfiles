@@ -31,6 +31,9 @@
 # Git (machine-local)
 .config/git/local
 
+# GTK file chooser bookmarks, written by GTK through the folded link
+.config/gtk-3.0/bookmarks
+
 # Nix
 flake.lock
 
