@@ -1,5 +1,13 @@
 .PHONY: default install update uninstall clean sync
 
+# User directory of native messaging manifests of Mozilla, which Firefox and
+# LibreWolf both read
+ifeq ($(shell uname -s),Darwin)
+NATIVE_MESSAGING_HOSTS := $(HOME)/Library/Application Support/Mozilla/NativeMessagingHosts
+else
+NATIVE_MESSAGING_HOSTS := $(HOME)/.mozilla/native-messaging-hosts
+endif
+
 default:
 	@# vim-plug
 	@if [ ! -f ~/.config/vim/autoload/plug.vim ]; then \
@@ -21,8 +29,18 @@ install:
 	stow .
 
 update:
-	mkdir -p ~/.mozilla/native-messaging-hosts
-	ff2mpv-rust manifest > ~/.mozilla/native-messaging-hosts/ff2mpv.json
+	@# ff2mpv; on NixOS the browser wrapper links the manifest itself and
+	@# ff2mpv-rust is not on PATH, and the manifest is replaced rather than
+	@# written through, in case it is such a link into the store
+	@if command -v ff2mpv-rust >/dev/null; then \
+		mkdir -p "$(NATIVE_MESSAGING_HOSTS)" && \
+		ff2mpv-rust manifest > "$(NATIVE_MESSAGING_HOSTS)/ff2mpv.json.tmp" && \
+		mv -f "$(NATIVE_MESSAGING_HOSTS)/ff2mpv.json.tmp" \
+			"$(NATIVE_MESSAGING_HOSTS)/ff2mpv.json" && \
+		echo "Wrote $(NATIVE_MESSAGING_HOSTS)/ff2mpv.json"; \
+	else \
+		echo "ff2mpv-rust not found, skipping its manifest."; \
+	fi
 
 uninstall:
 	stow -D .
