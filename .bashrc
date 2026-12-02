@@ -35,7 +35,7 @@ shopt -s autocd cdspell
 # User specific aliases and functions
 if command ls --version 2>/dev/null | grep -qi 'GNU'; then
   alias ls='ls --color=auto'
-elif [[ ! "$(strings "$(which ls)" | grep -qi "BSD")" ]]; then
+elif ! strings "$(which ls)" | grep -qi "BSD"; then
   alias ls='ls -G'
 fi
 
