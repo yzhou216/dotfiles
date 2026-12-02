@@ -39,6 +39,7 @@ elif ! strings "$(which ls)" | grep -qi "BSD"; then
   alias ls='ls -G'
 fi
 
+alias vim='hx' # steelix
 alias info='info --vi-keys'
 alias emacs='emacs --no-window-system'
 alias shfmt='shfmt --indent 2 --write'
@@ -78,6 +79,7 @@ nsh() {
 }
 
 # set VIM as default editor
+#export VISUAL=vim
 export VISUAL=vim
 export EDITOR="$VISUAL"
 
