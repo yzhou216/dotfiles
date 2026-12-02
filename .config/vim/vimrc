@@ -129,7 +129,12 @@ nnoremap <Leader>bp :bprevious<CR>
 nnoremap gd <C-]>
 nnoremap gr :execute "cscope find s " . expand("<cword>")<CR>
 
-call plug#begin()
+" keep viminfo in $XDG_STATE_HOME and packages in $XDG_DATA_HOME, where the
+" Vim runtime has xdg.vim (Vim 9.2 and later)
+runtime xdg.vim
+
+" install plugins in $XDG_DATA_HOME rather than next to the vimrc
+call plug#begin((empty($XDG_DATA_HOME) ? "~/.local/share" : $XDG_DATA_HOME) .. "/vim/plugged")
 Plug 'airblade/vim-gitgutter' " show git diff in gutter
 
 Plug 'ludovicchabant/vim-gutentags' " auto generate tags file
