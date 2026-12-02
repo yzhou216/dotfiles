@@ -168,4 +168,4 @@ noremap <silent> <C-h> :<C-U>TmuxNavigateLeft<cr>
 noremap <silent> <C-j> :<C-U>TmuxNavigateDown<cr>
 noremap <silent> <C-k> :<C-U>TmuxNavigateUp<cr>
 noremap <silent> <C-l> :<C-U>TmuxNavigateRight<cr>
-nnoremap <silent> <C-\\> :<C-U>TmuxNavigatePrevious<cr>
+nnoremap <silent> <C-\> :<C-U>TmuxNavigatePrevious<cr>
