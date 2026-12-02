@@ -48,26 +48,36 @@ vim.keymap.set("n", "<Leader>gj", "<Cmd>GitGutterNextHunk<CR>")
 vim.keymap.set("n", "<Leader>gk", "<Cmd>GitGutterPrevHunk<CR>")
 
 -- language servers from the workstation module of the NixOS and nix-darwin
--- flake and from the dev shell of this repository (lua_ls, vimls);
--- vim.lsp.enable() skips those that are not on PATH
-vim.lsp.enable({
-  "bashls",
-  "clangd",
-  "cssls",
-  "gopls",
-  "hls",
-  "html",
-  "jdtls",
-  "jsonls",
-  "lua_ls",
-  "marksman",
-  "nil_ls",
-  "pylyzer",
-  "rust_analyzer",
-  "sqls",
-  "texlab",
-  "vimls",
-})
+-- flake and from the dev shell of this repository (lua_ls, vimls), with their
+-- executables; enable only those on PATH, since vim.lsp.enable() still starts
+-- servers whose cmd is a function, like cssls, html, jdtls and jsonls
+local servers = {
+  bashls = "bash-language-server",
+  clangd = "clangd",
+  cssls = "vscode-css-language-server",
+  gopls = "gopls",
+  hls = "haskell-language-server-wrapper",
+  html = "vscode-html-language-server",
+  jdtls = "jdtls",
+  jsonls = "vscode-json-language-server",
+  lua_ls = "lua-language-server",
+  marksman = "marksman",
+  nil_ls = "nil",
+  pylyzer = "pylyzer",
+  rust_analyzer = "rust-analyzer",
+  sqls = "sqls",
+  texlab = "texlab",
+  vimls = "vim-language-server",
+}
+
+vim.lsp.enable(vim.iter(servers)
+  :filter(function(_, executable)
+    return vim.fn.executable(executable) == 1
+  end)
+  :map(function(name)
+    return name
+  end)
+  :totable())
 
 -- show diagnostics at the end of the line, as before Neovim 0.11
 vim.diagnostic.config({ virtual_text = true })
