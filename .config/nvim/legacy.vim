@@ -42,9 +42,9 @@ set statusline=%<%f\ \|\ %{&enc}\[\%{&ff}\]\ %h%m%r%=%-8.(%l,%c%V%)\ %P
 
 " highlight cursor line
 set cursorline
-hi CursorLineNr cterm=NONE ctermfg=white
+hi CursorLineNr cterm=NONE ctermfg=white gui=NONE guifg=white
 hi clear CursorLine
-hi CursorLine ctermbg=236
+hi CursorLine ctermbg=236 guibg=#303030
 
 " enable thin cursor in insert mode
 let &t_SI = "\<Esc>[6 q"		" steady bar in insert mode
