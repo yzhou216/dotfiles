@@ -1,11 +1,11 @@
 # Vim
 .config/vim/*
 !.config/vim/vimrc
+!.config/vim/common.vim
 
 # Neovim
 .config/nvim/*
 !.config/nvim/init.lua
-!.config/nvim/legacy.vim
 
 # Emacs
 .config/emacs/*

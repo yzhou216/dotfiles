@@ -1,4 +1,4 @@
-set nocompatible		" use VIM settings rather than Vi settings
+" settings shared by Vim and Neovim, sourced by vimrc and by init.lua
 
 set hidden			" allow buffer switching with unsaved changes
 
@@ -98,9 +98,15 @@ nnoremap <SPACE> <Nop>
 let mapleader=" "
 
 " terminal emulator
-nnoremap <Leader>sh :terminal<CR>
-nnoremap <Leader>shs :split<CR>:wincmd j<CR>:term<CR>
-nnoremap <Leader>sht :tabnew<CR>:term<CR>
+if has('nvim')
+  nnoremap <Leader>sh :terminal<CR>
+  nnoremap <Leader>shs :split<CR>:wincmd j<CR>:term<CR>
+  nnoremap <Leader>sht :tabnew<CR>:term<CR>
+else
+  nnoremap <Leader>sh :terminal ++curwin<CR>
+  nnoremap <Leader>shs :below terminal<CR>
+  nnoremap <Leader>sht :tab terminal<CR>
+endif
 
 " GNU Debugger
 nnoremap <Leader>gdb :Termdebug<CR>shell ls<CR>

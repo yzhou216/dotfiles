@@ -1,6 +1,6 @@
--- import legacy vimrc
-local legacy_vimrc = vim.fn.stdpath("config") .. "/legacy.vim"
-vim.cmd.source(legacy_vimrc)
+-- settings shared with Vim, in $XDG_CONFIG_HOME/vim next to the vimrc
+local config_home = vim.fs.dirname(vim.fn.stdpath("config"))
+vim.cmd.source(vim.fs.joinpath(config_home, "vim", "common.vim"))
 
 vim.opt.mouse = "" -- disable mouse support
 
