@@ -3,6 +3,7 @@ Makefile
 .gitignore
 .gitattributes
 .editorconfig
+biome\.json
 .tags
 cscope.out
 ncscope.out.temp
