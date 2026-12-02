@@ -82,11 +82,15 @@ vim.lsp.enable(vim.iter(servers)
 -- show diagnostics at the end of the line, as before Neovim 0.11
 vim.diagnostic.config({ virtual_text = true })
 
--- autocompletion from language servers
+-- go to the definition with gd, as lsp-zero mapped it, and complete
+-- automatically in buffers with a language server
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("config.lsp", {}),
   callback = function(ev)
     local client = assert(vim.lsp.get_client_by_id(ev.data.client_id))
+    if client:supports_method("textDocument/definition") then
+      vim.keymap.set("n", "gd", vim.lsp.buf.definition, { buf = ev.buf })
+    end
     if client:supports_method("textDocument/completion") then
       vim.bo[ev.buf].completeopt = "menuone,noselect,popup"
       vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
