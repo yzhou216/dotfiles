@@ -196,27 +196,22 @@
                 .event = .{ .click = .{ .pressed = .{ .snap = .{ .edge = .top } } } },
             },
 
-            // quit session (Super+Shift+Q or Super+Ctrl+E)
-            .{
-                .keysym = "q",
-                .modifiers = .{ .mod4 = true, .shift = true },
-                .event = .{ .click = .{ .pressed = .{ .quit = .{ .exit_session = true } } } },
-            },
-            .{
-                .keysym = "e",
-                .modifiers = .{ .mod4 = true, .ctrl = true },
-                .event = .{ .click = .{ .pressed = .{ .quit = .{ .exit_session = true } } } },
-            },
-
-            // close focused window (Super+Shift+C or Super+Alt+Q)
-            .{
-                .keysym = "c",
-                .modifiers = .{ .mod4 = true, .shift = true },
-                .event = .{ .click = .{ .pressed = .close } },
-            },
+            // quit session (Super+Alt+Q)
             .{
                 .keysym = "q",
                 .modifiers = .{ .mod4 = true, .mod1 = true },
+                .event = .{ .click = .{ .pressed = .{ .quit = .{ .exit_session = true } } } },
+            },
+
+            // close focused window (Super+Q or Super+Shift+C)
+            .{
+                .keysym = "q",
+                .modifiers = .{ .mod4 = true },
+                .event = .{ .click = .{ .pressed = .close } },
+            },
+            .{
+                .keysym = "c",
+                .modifiers = .{ .mod4 = true, .shift = true },
                 .event = .{ .click = .{ .pressed = .close } },
             },
 
@@ -306,16 +301,11 @@
             },
             .{
                 .keysym = "f",
-                .modifiers = .{ .mod4 = true, .shift = true },
-                .event = .{ .click = .{ .pressed = .{ .toggle_fullscreen = .{ .in_window = false } } } },
-            },
-            .{
-                .keysym = "f",
                 .modifiers = .{ .mod4 = true },
                 .event = .{ .click = .{ .pressed = .{ .toggle_fullscreen = .{ .in_window = false } } } },
             },
             .{
-                .keysym = "e",
+                .keysym = "f",
                 .modifiers = .{ .mod4 = true, .shift = true },
                 .event = .{ .click = .{ .pressed = .toggle_maximize } },
             },
