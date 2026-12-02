@@ -24,6 +24,10 @@
 .config/librewolf/librewolf/profile.default/*
 !.config/librewolf/librewolf/profile.default/chrome/
 
+# OpenSSH
+.ssh/*
+!.ssh/config
+
 # Git (machine-local)
 .config/git/local
 
