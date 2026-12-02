@@ -2,6 +2,17 @@
 
 set hidden			" allow buffer switching with unsaved changes
 
+" defaults of Neovim, set for Vim as well
+set incsearch			" show the match while typing a search
+set hlsearch			" highlight all matches of the last search
+set smarttab			" indent with 'shiftwidth' at line start
+set nrformats-=octal		" treat 007 as decimal for Ctrl-A and Ctrl-X
+set display=lastline		" show as much of a long last line as fits
+set belloff=all			" never ring the bell
+set autoread			" reload files changed outside the editor
+set formatoptions+=j		" remove comment leaders when joining lines
+set wildoptions=pum,tagfile	" complete command lines in a popup menu
+
 set number			" show current line number
 set relativenumber		" show relative line numbers
 
