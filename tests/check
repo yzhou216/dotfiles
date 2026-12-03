@@ -123,6 +123,12 @@ git_config() {
   git config -f "$XDG_CONFIG_HOME/git/config" --list >/dev/null
 }
 
+# Helix reports a languages.toml that it cannot parse in its health check,
+# here of one language, though a bad config.toml only once it starts
+helix_languages() {
+  ! hx --health rust 2>&1 | grep -i 'error parsing'
+}
+
 # kwm reads its config only once it runs under river, here a headless river
 # with a runtime directory of its own.  The commands that kwm starts are
 # left out, since uwsm finalize and the daemons would reach the session of
@@ -164,6 +170,7 @@ check nvim nvim nvim_start
 check tmux tmux tmux_start
 check emacs emacs emacs_parens
 check git git git_config
+check helix hx helix_languages
 if command -v river >/dev/null; then
   check kwm kwm kwm_config
 else
