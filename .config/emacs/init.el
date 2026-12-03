@@ -57,9 +57,11 @@
   (set-face-attribute 'default nil
 		      :height 125)                ; default font size
   (global-display-line-numbers-mode 1)
-  (global-visual-wrap-prefix-mode 1)              ; Visual-Wrap-Prefix mode in all buffers
+  (when (fboundp 'global-visual-wrap-prefix-mode) ; Emacs 30 and later
+    (global-visual-wrap-prefix-mode 1))           ; Visual-Wrap-Prefix mode in all buffers
   (global-hl-line-mode t)                         ; highlight the current line
-  (global-completion-preview-mode)                ; completion preview
+  (when (fboundp 'global-completion-preview-mode) ; Emacs 30 and later
+    (global-completion-preview-mode))             ; completion preview
   (global-auto-revert-mode 1)                     ; update buffers when files on the disk changes
   (recentf-mode 1)                                ; recently visited files
   (save-place-mode 1)                             ; drop point to last visited location
@@ -203,13 +205,15 @@
 	       :port "6697"
 	       :password password))))
 
-;; which-key
+;; which-key and EditorConfig, built in from Emacs 30 on and from GNU and
+;; NonGNU ELPA before
 (use-package which-key
+  :ensure t
   :custom (which-key-idle-delay 0.1)
   :config (which-key-mode))
 
-;; EditorConfig
 (use-package editorconfig
+  :ensure t
   :config (editorconfig-mode 1))
 
 (use-package dired :hook (dired-mode . turn-on-gnus-dired-mode))
@@ -605,10 +609,13 @@ the call."
     "t" 'go-ts-mode-test-function-at-point
     "T" 'go-ts-mode-test-this-package))
 
+;; cflat-ts-mode, from its repository with package-vc, which Emacs 29 has
+;; though its use-package lacks the :vc keyword
+(unless (package-installed-p 'cflat-ts-mode)
+  (package-vc-install
+   '(cflat-ts-mode :url "https://github.com/yzhou216/tree-sitter-cflat"
+                   :lisp-dir "emacs")))
 (use-package cflat-ts-mode
-  :vc (:url "https://github.com/yzhou216/tree-sitter-cflat"
-       :lisp-dir "emacs"
-       :rev :newest)
   :defer t)
 
 ;;; init.el ends here
