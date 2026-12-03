@@ -10,7 +10,8 @@
 # number of checks that failed.
 
 # The checks below run through check(), which shellcheck cannot follow
-# shellcheck disable=SC2329
+# (SC2329, or SC2317 in older shellcheck)
+# shellcheck disable=SC2317,SC2329
 
 set -u
 root=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -21,8 +22,10 @@ export XDG_CONFIG_HOME=$scratch/.config
 export XDG_DATA_HOME=$scratch/.local/share
 export XDG_STATE_HOME=$scratch/.local/state
 export XDG_CACHE_HOME=$scratch/.cache
-git -C "$root" ls-files -z .config |
-  tar -C "$root" --null -T - -cf - | tar -C "$scratch" -xf -
+export TMUX_TMPDIR=$scratch
+git -C "$root" ls-files .config | while IFS= read -r file; do
+  mkdir -p -- "$scratch/${file%/*}" && cp -- "$root/$file" "$scratch/$file"
+done
 failed=0
 
 # check NAME PROGRAM COMMAND...: runs COMMAND where PROGRAM is installed,
@@ -122,7 +125,12 @@ git_config() {
 
 check shellcheck shellcheck shellcheck_all
 check bash bash bash_login
-check vim vim vim_start
+# Ubuntu points vim at Neovim once both are installed
+if vim --version 2>/dev/null | grep -q '^NVIM'; then
+  printf 'skip vim: vim is Neovim\n'
+else
+  check vim vim vim_start
+fi
 check nvim nvim nvim_start
 check tmux tmux tmux_start
 check emacs emacs emacs_parens
