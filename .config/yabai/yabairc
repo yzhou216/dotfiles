@@ -1,18 +1,13 @@
 #!/usr/bin/env sh
 
-#
-# for this to work you must configure sudo such that
-# it will be able to run the command without password
-#
-# see this wiki page for information:
-#  - https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#configure-scripting-addition
-#
-# yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-# sudo yabai --load-sa
-#
-
-yabai -m signal --add event=dock_did_restart action="sudo yabai --load-sa"
-sudo yabai --load-sa
+# Load the scripting addition, and again whenever the Dock restarts.  It
+# needs System Integrity Protection partly disabled and a sudoers rule,
+# such as the one that services.yabai.enableScriptingAddition of nix-darwin
+# installs:
+# https://github.com/koekeishiya/yabai/wiki/Installing-yabai-(latest-release)#configure-scripting-addition
+# The signal has a label, so that running this file again replaces it.
+yabai -m signal --add label=load-sa event=dock_did_restart action="sudo -n yabai --load-sa"
+sudo -n yabai --load-sa
 
 # global settings
 yabai -m config                                 \
