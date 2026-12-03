@@ -33,9 +33,12 @@ unset rc
 shopt -s autocd cdspell
 
 # User specific aliases and functions
-if command ls --version 2>/dev/null | grep -qi 'GNU'; then
+
+# Color for ls: GNU, BusyBox and recent BSD ls take --color, and older BSD
+# ls takes -G, which GNU ls reads as --no-group instead
+if command ls --color=auto -d / >/dev/null 2>&1; then
   alias ls='ls --color=auto'
-elif ! strings "$(which ls)" | grep -qi "BSD"; then
+elif command ls -G -d / >/dev/null 2>&1; then
   alias ls='ls -G'
 fi
 
