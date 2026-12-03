@@ -42,13 +42,20 @@ elif command ls -G -d / >/dev/null 2>&1; then
   alias ls='ls -G'
 fi
 
-alias vim='hx' # steelix
 alias info='info --vi-keys'
 alias emacs='emacs --no-window-system'
 alias shfmt='shfmt --indent 2 --write'
 alias golines='golines --max-len=80 --tab-len=8 --write-output'
-alias python='rustpython'
-alias python3='rustpython'
+
+# Helix (steelix) in place of Vim, and RustPython in place of Python, where
+# they are installed
+if command -v hx >/dev/null; then
+  alias vim='hx'
+fi
+if command -v rustpython >/dev/null; then
+  alias python='rustpython'
+  alias python3='rustpython'
+fi
 
 alias 'nh-switch'='nh os switch -- --impure'
 nixos-switch() {
