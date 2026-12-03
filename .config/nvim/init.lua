@@ -1,6 +1,6 @@
 -- settings shared with Vim, in $XDG_CONFIG_HOME/vim next to the vimrc
 local config_home = vim.fs.dirname(vim.fn.stdpath("config"))
-vim.cmd.source(vim.fs.joinpath(config_home, "vim", "common.vim"))
+vim.cmd.source(config_home .. "/vim/common.vim")
 
 vim.opt.mouse = "" -- disable mouse support
 
@@ -9,6 +9,12 @@ vim.api.nvim_create_autocmd("TermOpen", {
   group = vim.api.nvim_create_augroup("config.terminal", {}),
   command = "startinsert",
 })
+
+-- the rest needs Neovim 0.12, for vim.pack and 'autocomplete'; an older
+-- Neovim, such as that of Debian or Ubuntu, keeps the settings above
+if vim.fn.has("nvim-0.12") == 0 then
+  return
+end
 
 -- build the fzf binary whenever vim.pack installs or updates fzf
 vim.api.nvim_create_autocmd("PackChanged", {
