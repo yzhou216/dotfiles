@@ -1,0 +1,12 @@
+#!/bin/sh
+
+# Capture a region chosen with the mouse, as super+alt+s does in kwm: save
+# it to ~/Pictures/Screenshots and copy it to the clipboard.  Escape
+# cancels the capture and leaves both alone.
+
+dir=$HOME/Pictures/Screenshots
+file=$dir/$(date +%s)-screencapture.png
+mkdir -p "$dir" || exit
+screencapture -i -x "$file" || exit
+[ -f "$file" ] || exit 0
+osascript -e "set the clipboard to (read (POSIX file \"$file\") as «class PNGf»)"

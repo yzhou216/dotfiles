@@ -1,163 +1,104 @@
-# ################################################################ #
-# THE FOLLOWING IS AN EXPLANATION OF THE GRAMMAR THAT SKHD PARSES. #
-# FOR SIMPLE EXAMPLE MAPPINGS LOOK FURTHER DOWN THIS FILE..        #
-# ################################################################ #
+# Key bindings of yabai, laid out like those of kwm (.config/kwm/config.zon),
+# with cmd in place of Super.  A binding of kwm is left out where macOS or
+# its apps give the same keys an everyday use, such as cmd - c, cmd - s,
+# cmd - w, cmd - t, cmd - l, cmd - q, cmd - tab, cmd - space, cmd - 0,
+# cmd - minus, cmd - equal and cmd with the arrows.  The grammar is in
+# https://github.com/koekeishiya/skhd, and key codes such as 0x2B are the
+# kVK_ANSI_ constants of macOS.
 
-# A list of all built-in modifier and literal keywords can
-# be found at https://github.com/koekeishiya/skhd/issues/1
-#
-# A hotkey is written according to the following rules:
-#
-#   hotkey       = <mode> '<' <action> | <action>
-#
-#   mode         = 'name of mode' | <mode> ',' <mode>
-#
-#   action       = <keysym> '[' <proc_map_lst> ']' | <keysym> '->' '[' <proc_map_lst> ']'
-#                  <keysym> ':' <command>          | <keysym> '->' ':' <command>
-#                  <keysym> ';' <mode>             | <keysym> '->' ';' <mode>
-#
-#   keysym       = <mod> '-' <key> | <key>
-#
-#   mod          = 'modifier keyword' | <mod> '+' <mod>
-#
-#   key          = <literal> | <keycode>
-#
-#   literal      = 'single letter or built-in keyword'
-#
-#   keycode      = 'apple keyboard kVK_<Key> values (0x3C)'
-#
-#   proc_map_lst = * <proc_map>
-#
-#   proc_map     = <string> ':' <command> | <string>     '~' |
-#                  '*'      ':' <command> | '*'          '~'
-#
-#   string       = '"' 'sequence of characters' '"'
-#
-#   command      = command is executed through '$SHELL -c' and
-#                  follows valid shell syntax. if the $SHELL environment
-#                  variable is not set, it will default to '/bin/bash'.
-#                  when bash is used, the ';' delimeter can be specified
-#                  to chain commands.
-#
-#                  to allow a command to extend into multiple lines,
-#                  prepend '\' at the end of the previous line.
-#
-#                  an EOL character signifies the end of the bind.
-#
-#   ->           = keypress is not consumed by skhd
-#
-#   *            = matches every application not specified in <proc_map_lst>
-#
-#   ~            = application is unbound and keypress is forwarded per usual, when specified in a <proc_map>
-#
-# A mode is declared according to the following rules:
-#
-#   mode_decl = '::' <name> '@' ':' <command> | '::' <name> ':' <command> |
-#               '::' <name> '@'               | '::' <name>
-#
-#   name      = desired name for this mode,
-#
-#   @         = capture keypresses regardless of being bound to an action
-#
-#   command   = command is executed through '$SHELL -c' and
-#               follows valid shell syntax. if the $SHELL environment
-#               variable is not set, it will default to '/bin/bash'.
-#               when bash is used, the ';' delimeter can be specified
-#               to chain commands.
-#
-#               to allow a command to extend into multiple lines,
-#               prepend '\' at the end of the previous line.
-#
-#               an EOL character signifies the end of the bind.
+# Modes, which also color the border of the focused window
+:: default : ~/.config/borders/bordersrc
+:: floating : borders active_color=0xFF00AB41
+:: passthrough : borders active_color=0xFF0830E6
 
-# ############################################################### #
-# THE FOLLOWING SECTION CONTAIN SIMPLE MAPPINGS DEMONSTRATING HOW #
-# TO INTERACT WITH THE YABAI WM. THESE ARE SUPPOSED TO BE USED AS #
-# A REFERENCE ONLY, WHEN MAKING YOUR OWN CONFIGURATION..          #
-# ############################################################### #
+# Reload skhd and restart yabai, which runs yabairc again
+cmd + alt - r : skhd --reload; \
+                launchctl kickstart -k "gui/$(id -u)/org.nixos.yabai" 2>/dev/null || \
+                yabai --restart-service
 
-# focus window
-cmd - j : yabai -m window --focus next
-cmd - k : yabai -m window --focus prev
+# Passthrough mode, which leaves every key to the apps
+cmd - f11 ; passthrough
+passthrough < cmd - f11 ; default
 
-# swap as with master (always the largest)
-# TODO: push to master instead
-#cmd - m : yabai -m window --swap largest
-cmd - m : yabai -m window --swap stack.prev
+# Floating mode: move, resize and snap the focused floating window
+cmd + ctrl - f ; floating
+floating < cmd + ctrl - f ; default
+floating < escape ; default
+floating < cmd - h : yabai -m window --move rel:-20:0
+floating < cmd - j : yabai -m window --move rel:0:20
+floating < cmd - k : yabai -m window --move rel:0:-20
+floating < cmd - l : yabai -m window --move rel:20:0
+floating < cmd + ctrl - h : yabai -m window --resize right:-20:0
+floating < cmd + ctrl - j : yabai -m window --resize bottom:0:20
+floating < cmd + ctrl - k : yabai -m window --resize bottom:0:-20
+floating < cmd + ctrl - l : yabai -m window --resize right:20:0
+floating < cmd + alt - h : ~/.config/skhd/snap left
+floating < cmd + alt - j : ~/.config/skhd/snap bottom
+floating < cmd + alt - k : ~/.config/skhd/snap top
+floating < cmd + alt - l : ~/.config/skhd/snap right
 
-# swap managed window
-# shift + alt - h : yabai -m window --swap north
+# Log out, after macOS asks
+cmd + alt - q : osascript -e 'tell application "loginwindow" to «event aevtlogo»'
 
-# move managed window
-# shift + cmd - h : yabai -m window --warp east
+# Terminal, and swap with the largest window, which stands in for the master
+cmd - return : alacritty
+cmd + alt - return : ~/.config/skhd/master swap
 
-# balance size of windows
-# shift + alt - 0 : yabai -m space --balance
+# Focus the next or previous window, wrapping around
+cmd - j : yabai -m window --focus next || yabai -m window --focus first
+cmd - k : yabai -m window --focus prev || yabai -m window --focus last
+cmd + ctrl - h : ~/.config/skhd/master focus
+cmd + ctrl - l : ~/.config/skhd/master focus
 
-# make floating window fill screen
-# shift + alt - up     : yabai -m window --grid 1:1:0:0:1:1
+# Swap the focused window with the next or previous, wrapping around
+cmd + alt - j : yabai -m window --swap next || yabai -m window --swap first
+cmd + alt - k : yabai -m window --swap prev || yabai -m window --swap last
 
-# make floating window fill left-half of screen
-# shift + alt - left   : yabai -m window --grid 1:2:0:0:1:1
+# Send the focused window to the next or previous display (period and comma)
+cmd + alt - 0x2F : yabai -m window --display next || yabai -m window --display first
+cmd + alt - 0x2B : yabai -m window --display prev || yabai -m window --display last
 
-# create desktop, move window and follow focus - uses jq for parsing json (brew install jq)
-# shift + cmd - n : yabai -m space --create && \
-#                   index="$(yabai -m query --spaces --display | jq 'map(select(."is-native-fullscreen" == false))[-1].index')" && \
-#                   yabai -m window --space "${index}" && \
-#                   yabai -m space --focus "${index}"
+# Fullscreen over the padding and the bar, and maximize inside them
+cmd - f : yabai -m window --toggle windowed-fullscreen
+cmd + ctrl - m : yabai -m window --toggle zoom-fullscreen
 
-# fast focus desktop
-# cmd + alt - x : yabai -m space --focus recent
-# cmd + alt - 1 : yabai -m space --focus 1
+# Toggle the bar
+cmd - b : ~/.config/skhd/bar
 
-# send window to desktop and follow focus
-# shift + cmd - z : yabai -m window --space next; yabai -m space --focus next
-# shift + cmd - 2 : yabai -m window --space  2; yabai -m space --focus 2
+# Layouts: monocle is the stack layout of yabai, and grid flips to a rotation
+cmd - m : ~/.config/skhd/layout stack
+cmd + alt - f : ~/.config/skhd/layout float
+cmd + alt - g : yabai -m space --rotate 90
 
-# move floating window
-# shift + ctrl - a : yabai -m window --move rel:-20:0
-# shift + ctrl - s : yabai -m window --move rel:0:20
+# Sticky, which shows the window on every space, and needs the scripting
+# addition of yabai
+cmd + ctrl - s : yabai -m window --toggle sticky
+cmd + alt - 0 : yabai -m window --toggle sticky
 
-# increase window size
-#shift + alt - a : yabai -m window --resize left:-20:0
-##cmd - h : yabai -m window --resize left:-20:0
-##cmd - l : yabai -m window --resize right:20:0
-# shift + alt - w : yabai -m window --resize top:0:-20
+# Spaces: cmd - 1 to cmd - 6, and cmd - semicolon and cmd - quote for the
+# previous and next space, are the desktop shortcuts of macOS, which the
+# nix-darwin flake binds, since yabai cannot focus spaces on macOS 27
 
-# decrease window size
-# shift + cmd - s : yabai -m window --resize bottom:0:-20
-# shift + cmd - w : yabai -m window --resize top:0:20
-
-# set insertion point in focused container
-# ctrl + alt - h : yabai -m window --insert west
-
-# toggle window zoom
-# alt - d : yabai -m window --toggle zoom-parent
-cmd - f : yabai -m window --toggle zoom-fullscreen
-
-# toggle window split type
-# alt - e : yabai -m window --toggle split
-
-# float / unfloat window and center on screen
-# alt - t : yabai -m window --toggle float --grid 4:4:1:1:2:2
-
-# toggle sticky(+float), picture-in-picture
-#cmd - p : yabai -m window --toggle sticky --toggle pip
-
-# focus spaces: cmd - 1 to cmd - 6 are left to the Switch to Desktop
-# shortcuts of macOS, which the nix-darwin flake binds to them, since yabai
-# cannot focus spaces on macOS 27
-
-# send focused window to spaces
+# Send the focused window to a space, or the next or previous one (quote and
+# semicolon)
 cmd + alt - 1 : yabai -m window --space 1
 cmd + alt - 2 : yabai -m window --space 2
 cmd + alt - 3 : yabai -m window --space 3
 cmd + alt - 4 : yabai -m window --space 4
 cmd + alt - 5 : yabai -m window --space 5
 cmd + alt - 6 : yabai -m window --space 6
+cmd + alt - 0x27 : yabai -m window --space next
+cmd + alt - 0x29 : yabai -m window --space prev
 
-# Spotlight
+# Gaps (equal and minus)
+cmd + alt - 0x18 : yabai -m space --gap rel:1
+cmd + alt - 0x1B : yabai -m space --gap rel:-1
+
+# Launcher: Spotlight
 cmd - d : osascript -e 'tell application "System Events" to keystroke space using {command down}'
 
-# spawn terminal emulator
-cmd - return: alacritty
+# Region screenshot, saved and copied
+cmd + alt - s : ~/.config/skhd/screenshot
+
+# Lock the screen with the shortcut of macOS
+cmd + alt - l : osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'

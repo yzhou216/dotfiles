@@ -1,0 +1,17 @@
+#!/bin/sh
+
+# Hide sketchybar and give its room at the top to the windows of yabai, or
+# show it and take the room back
+
+bar=$(sketchybar --query bar | tr -d ' \t\n')
+height=$(printf '%s\n' "$bar" | sed -n 's/.*"height":\([0-9]*\).*/\1/p')
+case $bar in
+*'"hidden":"off"'*)
+  sketchybar --bar hidden=on
+  yabai -m config external_bar main:0:0
+  ;;
+*)
+  sketchybar --bar hidden=off
+  yabai -m config external_bar "main:${height:-25}:0"
+  ;;
+esac

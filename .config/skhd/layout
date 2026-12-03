@@ -1,0 +1,11 @@
+#!/bin/sh
+
+# Switch the space to the layout given, stack or float, or back to bsp
+# when the space has it already, much like the layouts of kwm and its
+# switch to the previous layout
+
+case $(yabai -m query --spaces --space | tr -d ' \t\n') in
+*"\"type\":\"$1\""*) layout=bsp ;;
+*) layout=$1 ;;
+esac
+exec yabai -m space --layout "$layout"

@@ -1,0 +1,15 @@
+#!/bin/sh
+
+# Focus the largest window of the space, or swap the focused window with
+# it, given focus or swap.  The largest window stands in for the master
+# area of kwm.  On the largest window itself, act on the window focused
+# before it instead, as kwm does.
+
+id() {
+  yabai -m query --windows --window ${1:+"$1"} |
+    tr -d ' \t\n' | sed -n 's/^{"id":\([0-9]*\),.*/\1/p'
+}
+
+target=largest
+[ "$(id)" = "$(id largest)" ] && target=recent
+exec yabai -m window --"$1" "$target"

@@ -1,0 +1,47 @@
+#!/bin/sh
+
+# Move the focused window to the left, right, top or bottom edge of its
+# display, as the snap of kwm does.  The edge lies inside the padding of
+# yabai and below the external bar, so a floating window lines up with the
+# tiled ones, and the other coordinate stays as it is.
+
+frame() {
+  tr -d ' \t\n' |
+    sed -n 's/.*"frame":{"x":\([-0-9.]*\),"y":\([-0-9.]*\),"w":\([-0-9.]*\),"h":\([-0-9.]*\)}.*/\1 \2 \3 \4/p'
+}
+
+window=$(yabai -m query --windows --window | frame)
+display=$(yabai -m query --displays --display)
+index=$(printf '%s\n' "$display" | tr -d ' \t\n' | sed -n 's/.*"index":\([0-9]*\).*/\1/p')
+display=$(printf '%s\n' "$display" | frame)
+[ -n "$window" ] && [ -n "$display" ] || exit 1
+
+# The bar takes room on every display, on the first one, or on none
+IFS=: read -r where top bottom <<END
+$(yabai -m config external_bar)
+END
+case $where in
+all) ;;
+main) [ "$index" = 1 ] || top=0 bottom=0 ;;
+*) top=0 bottom=0 ;;
+esac
+
+position=$(awk -v edge="$1" -v window="$window" -v display="$display" \
+  -v bar_top="${top:-0}" -v bar_bottom="${bottom:-0}" \
+  -v pad_top="$(yabai -m config top_padding)" \
+  -v pad_bottom="$(yabai -m config bottom_padding)" \
+  -v pad_left="$(yabai -m config left_padding)" \
+  -v pad_right="$(yabai -m config right_padding)" '
+  BEGIN {
+    split(window, w, " ")
+    split(display, d, " ")
+    x = w[1]
+    y = w[2]
+    if (edge == "left") x = d[1] + pad_left
+    else if (edge == "right") x = d[1] + d[3] - pad_right - w[3]
+    else if (edge == "top") y = d[2] + bar_top + pad_top
+    else if (edge == "bottom") y = d[2] + d[4] - bar_bottom - pad_bottom - w[4]
+    else exit 1
+    printf "%d:%d\n", x, y
+  }') || exit
+exec yabai -m window --move "abs:$position"
