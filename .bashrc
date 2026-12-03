@@ -109,5 +109,7 @@ cat() {
   fi
 }
 
-# autograder
-export PATH=~/autograder:$PATH
+# autograder, once, where it is checked out
+if [ -d ~/autograder ] && [[ ":$PATH:" != *":$HOME/autograder:"* ]]; then
+  PATH=~/autograder:$PATH
+fi
