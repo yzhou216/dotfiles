@@ -11,21 +11,24 @@ nnoremap gr :execute "cscope find s " . expand("<cword>")<CR>
 " Vim runtime has xdg.vim (Vim 9.2 and later)
 runtime xdg.vim
 
-" install plugins in $XDG_DATA_HOME rather than next to the vimrc
-call plug#begin((empty($XDG_DATA_HOME) ? "~/.local/share" : $XDG_DATA_HOME) .. "/vim/plugged")
-Plug 'airblade/vim-gitgutter' " show git diff in gutter
+" install plugins in $XDG_DATA_HOME rather than next to the vimrc, once make
+" has installed vim-plug
+if !empty(globpath(&runtimepath, "autoload/plug.vim"))
+  call plug#begin((empty($XDG_DATA_HOME) ? "~/.local/share" : $XDG_DATA_HOME) .. "/vim/plugged")
+  Plug 'airblade/vim-gitgutter' " show git diff in gutter
 
-Plug 'ludovicchabant/vim-gutentags' " auto generate tags file
+  Plug 'ludovicchabant/vim-gutentags' " auto generate tags file
 
-Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
-Plug 'junegunn/fzf.vim'
+  Plug 'junegunn/fzf', { 'do': { -> fzf#install() } }
+  Plug 'junegunn/fzf.vim'
 
-Plug 'lervag/vimtex' " VimTeX
+  Plug 'lervag/vimtex' " VimTeX
 
-Plug 'laurelmay/riscv.vim' " RISC-V assembly syntax highlighting
+  Plug 'laurelmay/riscv.vim' " RISC-V assembly syntax highlighting
 
-Plug 'christoomey/vim-tmux-navigator' " vim tmux navigator
-call plug#end()
+  Plug 'christoomey/vim-tmux-navigator' " vim tmux navigator
+  call plug#end()
+endif
 
 " hunk jumping: gitgutter
 nnoremap <Leader>gj :GitGutterNextHunk<CR>
