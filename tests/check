@@ -123,6 +123,35 @@ git_config() {
   git config -f "$XDG_CONFIG_HOME/git/config" --list >/dev/null
 }
 
+# kwm reads its config only once it runs under river, here a headless river
+# with a runtime directory of its own.  The commands that kwm starts are
+# left out, since uwsm finalize and the daemons would reach the session of
+# the user.  kwm logs an error and falls back to its defaults on a config
+# it cannot parse.
+kwm_config() {
+  local runtime=$scratch/run config=$scratch/kwm.zon log=$scratch/kwm.log river _
+  mkdir -m 700 "$runtime"
+  awk '/^    \.startup_cmds = \.\{/ { skip = 1; next }
+    skip && /^    \},/ { skip = 0; next }
+    !skip' "$XDG_CONFIG_HOME/kwm/config.zon" >"$config"
+  env -u WAYLAND_DISPLAY -u DISPLAY -u DBUS_SESSION_BUS_ADDRESS \
+    XDG_RUNTIME_DIR="$runtime" WLR_BACKENDS=headless WLR_RENDERER=pixman \
+    WLR_LIBINPUT_NO_DEVICES=1 \
+    river -no-xwayland -c "exec kwm -c '$config' >'$log' 2>&1" >/dev/null 2>&1 &
+  river=$!
+  for _ in $(seq 50); do
+    grep -q 'start running\|^error\|^Segmentation fault' "$log" 2>/dev/null && break
+    sleep 0.2
+  done
+  # kwm reports an error of its own once river is gone
+  cp "$log" "$log.running"
+  kill "$river" 2>/dev/null
+  wait "$river" 2>/dev/null
+  grep -q 'start running' "$log.running" && ! grep -q '^error' "$log.running" && return
+  grep -E '^error|^Segmentation fault|panic' "$log.running" || tail -n 5 "$log.running"
+  return 1
+}
+
 check shellcheck shellcheck shellcheck_all
 check bash bash bash_login
 # Ubuntu points vim at Neovim once both are installed
@@ -135,6 +164,11 @@ check nvim nvim nvim_start
 check tmux tmux tmux_start
 check emacs emacs emacs_parens
 check git git git_config
+if command -v river >/dev/null; then
+  check kwm kwm kwm_config
+else
+  printf 'skip kwm: no river\n'
+fi
 check nixfmt nixfmt nixfmt --check "$root/flake.nix"
 check biome biome biome_check
 
