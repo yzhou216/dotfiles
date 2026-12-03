@@ -28,6 +28,11 @@
             lua-language-server
             vim-language-server
             ff2mpv-rust
+
+            # make check
+            shellcheck
+            nixfmt
+            biome
           ];
         };
       }

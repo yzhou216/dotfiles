@@ -1,4 +1,4 @@
-.PHONY: default install update uninstall clean sync
+.PHONY: default install update uninstall clean sync check
 
 # User directory of native messaging manifests of Mozilla, which Firefox and
 # LibreWolf both read
@@ -50,3 +50,6 @@ clean:
 
 sync:
 	git pull
+
+check:
+	tests/check

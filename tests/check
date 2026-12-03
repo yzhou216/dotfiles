@@ -1,0 +1,133 @@
+#!/usr/bin/env bash
+
+# Check that the configs of this repository load without errors, with the
+# programs that are installed, so that a new machine, another distribution
+# or macOS can be tried before stow links anything.  The programs read a
+# copy of the tracked configs in a scratch HOME, which stands in for the
+# user's, so that nothing of the user's own state or of this checkout is
+# read or changed; Neovim, for one, writes its lockfile next to init.lua.
+# A check whose program is missing is skipped.  The exit status is the
+# number of checks that failed.
+
+# The checks below run through check(), which shellcheck cannot follow
+# shellcheck disable=SC2329
+
+set -u
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+scratch=$(mktemp -d)
+trap 'rm -rf -- "$scratch"' EXIT
+export HOME=$scratch
+export XDG_CONFIG_HOME=$scratch/.config
+export XDG_DATA_HOME=$scratch/.local/share
+export XDG_STATE_HOME=$scratch/.local/state
+export XDG_CACHE_HOME=$scratch/.cache
+git -C "$root" ls-files -z .config |
+  tar -C "$root" --null -T - -cf - | tar -C "$scratch" -xf -
+failed=0
+
+# check NAME PROGRAM COMMAND...: runs COMMAND where PROGRAM is installed,
+# and fails on its exit status or on any output
+check() {
+  local name=$1 program=$2 output
+  shift 2
+  if ! command -v "$program" >/dev/null; then
+    printf 'skip %s: no %s\n' "$name" "$program"
+    return
+  fi
+  if output=$("$@" 2>&1) && [ -z "$output" ]; then
+    printf 'pass %s\n' "$name"
+  else
+    printf 'FAIL %s\n%s\n' "$name" "$output"
+    failed=$((failed + 1))
+  fi
+}
+
+# Shell scripts, by their shebang, among the tracked files
+scripts() {
+  git -C "$root" ls-files -z | while IFS= read -r -d '' file; do
+    case $(head -n 1 -- "$root/$file" 2>/dev/null) in
+    '#!'*sh*) printf '%s\n' "$root/$file" ;;
+    esac
+  done
+}
+
+shellcheck_all() {
+  local file status=0
+  shellcheck -s bash -e SC1090,SC1091 "$root/.bashrc" "$root/.bash_profile" || status=1
+  while IFS= read -r file; do
+    shellcheck -e SC1090,SC1091 "$file" || status=1
+  done < <(scripts)
+  return "$status"
+}
+
+# A shell that reads .bash_profile and .bashrc as a login shell would, linked
+# into HOME as stow links them
+bash_login() {
+  ln -sf "$root/.bashrc" "$root/.bash_profile" "$HOME"/
+  bash --noprofile --norc -c '. ~/.bash_profile' </dev/null
+}
+
+# Vim in Ex mode exits with 1 on an error, and the messages go to a file
+vim_start() {
+  vim --cmd "redir! > $HOME/vim-messages" -Nu "$XDG_CONFIG_HOME/vim/vimrc" \
+    -i NONE -es '+qa!' && return
+  grep -v '^$' "$HOME/vim-messages"
+  return 1
+}
+
+# Neovim installs the plugins of vim.pack first, which needs the network,
+# and reports what it installs, so only its last error counts
+nvim_start() {
+  nvim --headless -i NONE \
+    '+lua vim.fn.writefile(vim.split(vim.v.errmsg, "\n"), vim.env.HOME .. "/nvim-errmsg")' \
+    '+qa!' >/dev/null 2>&1
+  grep -v '^$' "$HOME/nvim-errmsg"
+  return 0
+}
+
+tmux_start() {
+  local socket=check-$$ status
+  tmux -L "$socket" -f /dev/null new-session -d \; \
+    source-file "$XDG_CONFIG_HOME/tmux/tmux.conf"
+  status=$?
+  tmux -L "$socket" kill-server
+  return "$status"
+}
+
+emacs_parens() {
+  local file
+  for file in "$XDG_CONFIG_HOME/emacs/early-init.el" "$XDG_CONFIG_HOME/emacs/init.el"; do
+    emacs -Q --batch --eval '(with-temp-buffer
+      (insert-file-contents (car command-line-args-left))
+      (emacs-lisp-mode)
+      (condition-case err
+          (check-parens)
+        (user-error
+         (message "%s: %s" (car command-line-args-left) (cadr err))
+         (kill-emacs 1))))' "$file" 2>&1 | grep -v '^Mark set$'
+    [ "${PIPESTATUS[0]}" = 0 ] || return 1
+  done
+}
+
+# Biome reports what it checked, so only its exit status counts
+biome_check() {
+  local output
+  output=$(biome check --config-path="$root" "$root/.config/librewolf" 2>&1) ||
+    { printf '%s\n' "$output"; return 1; }
+}
+
+git_config() {
+  git config -f "$XDG_CONFIG_HOME/git/config" --list >/dev/null
+}
+
+check shellcheck shellcheck shellcheck_all
+check bash bash bash_login
+check vim vim vim_start
+check nvim nvim nvim_start
+check tmux tmux tmux_start
+check emacs emacs emacs_parens
+check git git git_config
+check nixfmt nixfmt nixfmt --check "$root/flake.nix"
+check biome biome biome_check
+
+exit $failed
