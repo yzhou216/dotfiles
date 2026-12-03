@@ -403,10 +403,19 @@
   (dape-buffer-window-arrangement 'right)
   (dape-inlay-hints t))
 
+(defun yiyu/buffer-env-update ()
+  "Run `buffer-env-update', except in the files of installed packages.
+The checkout of a VC package, such as cflat-ts-mode, may hold an .envrc
+for its own development, about which buffer-env would ask while the
+package is installed and compiled."
+  (unless (file-in-directory-p (or buffer-file-name default-directory)
+			       package-user-dir)
+    (buffer-env-update)))
+
 (use-package buffer-env
   :ensure t
   :hook
-  (hack-local-variables . buffer-env-update)
+  (hack-local-variables . yiyu/buffer-env-update)
   (comint-mode . buffer-env-update)
   :config
   (add-to-list 'buffer-env-command-alist ; direnv integration
