@@ -30,7 +30,9 @@ fi
 unset rc
 
 # Better cd
-shopt -s autocd cdspell
+shopt -s cdspell
+# autocd needs bash 4, which /bin/bash of macOS predates
+shopt -s autocd 2>/dev/null
 
 # User specific aliases and functions
 
