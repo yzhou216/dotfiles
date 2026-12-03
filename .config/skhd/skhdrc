@@ -144,13 +144,9 @@ cmd - f : yabai -m window --toggle zoom-fullscreen
 # toggle sticky(+float), picture-in-picture
 #cmd - p : yabai -m window --toggle sticky --toggle pip
 
-# focus spaces
-cmd - 1 : yabai -m space --focus 1 || yabai -m space --focus recent
-cmd - 2 : yabai -m space --focus 2 || yabai -m space --focus recent
-cmd - 3 : yabai -m space --focus 3 || yabai -m space --focus recent
-cmd - 4 : yabai -m space --focus 4 || yabai -m space --focus recent
-cmd - 5 : yabai -m space --focus 5 || yabai -m space --focus recent
-cmd - 6 : yabai -m space --focus 6 || yabai -m space --focus recent
+# focus spaces: cmd - 1 to cmd - 6 are left to the Switch to Desktop
+# shortcuts of macOS, which the nix-darwin flake binds to them, since yabai
+# cannot focus spaces on macOS 27
 
 # send focused window to spaces
 cmd + alt - 1 : yabai -m window --space 1
