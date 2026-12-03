@@ -70,7 +70,7 @@ nixpkgs-update() {
   if [ -f "$update_script" ]; then
     nix-shell "$update_script" --argstr package "$@"
   else
-    printf '%s: not in Nixpkgs root\n' "$FUNCNAME"
+    printf '%s: not in Nixpkgs root\n' "${FUNCNAME[0]}"
   fi
 }
 
