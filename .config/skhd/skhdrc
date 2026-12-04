@@ -1,8 +1,10 @@
 # Key bindings of yabai, laid out like those of kwm (.config/kwm/config.zon),
 # with cmd in place of Super.  A binding of kwm is left out where macOS or
 # its apps give the same keys an everyday use, such as cmd - c, cmd - s,
-# cmd - w, cmd - t, cmd - l, cmd - q, cmd - tab, cmd - space, cmd - 0,
-# cmd - minus, cmd - equal and cmd with the arrows.  The grammar is in
+# cmd - w, cmd - t, cmd - q, cmd - tab, cmd - space, cmd - 0, cmd - minus,
+# cmd - equal and cmd with the arrows.  cmd - h and cmd - l still resize
+# the master as they do in kwm, which takes them from Hide of macOS and
+# from the address bar of browsers.  The grammar is in
 # https://github.com/koekeishiya/skhd, and key codes such as 0x2B are the
 # kVK_ANSI_ constants of macOS.
 
@@ -88,6 +90,14 @@ cmd + alt - 5 : yabai -m window --space 5
 cmd + alt - 6 : yabai -m window --space 6
 cmd + alt - 0x27 : yabai -m window --space next
 cmd + alt - 0x29 : yabai -m window --space prev
+
+# Master ratio: move the split beside the largest window left or right by
+# 0.05, which shrinks or grows it when it is on the left, as in kwm.  When
+# it is on the right, the split still moves the way of the key, since a
+# window stops being the largest once it shrinks past its neighbor, and
+# growing whichever window is the largest would undo the last press.
+cmd - h : yabai -m window largest --ratio rel:-0.05
+cmd - l : yabai -m window largest --ratio rel:0.05
 
 # Gaps (equal and minus)
 cmd + alt - 0x18 : yabai -m space --gap rel:1
