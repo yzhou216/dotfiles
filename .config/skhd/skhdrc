@@ -109,8 +109,10 @@ cmd + alt - 0x1B : yabai -m space --gap rel:-1
 # Launcher: Spotlight
 cmd - d : osascript -e 'tell application "System Events" to keystroke space using {command down}'
 
-# Region screenshot, saved and copied
-cmd + alt - s : ~/.config/skhd/screenshot
+# Region screenshots: cmd + alt - s saves one to ~/Pictures/Screenshots and
+# cmd + ctrl + alt - s copies one to the clipboard, as the screenshot
+# shortcuts of macOS, which the nix-darwin flake binds, since macOS asks
+# before it lets skhd capture the screen
 
 # Lock the screen with the shortcut of macOS
 cmd + alt - l : osascript -e 'tell application "System Events" to keystroke "q" using {control down, command down}'
