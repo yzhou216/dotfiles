@@ -249,11 +249,6 @@
                 .modifiers = .{ .mod4 = true, .ctrl = true },
                 .event = .{ .click = .{ .pressed = .focus_master_return } },
             },
-            .{
-                .keysym = "l",
-                .modifiers = .{ .mod4 = true, .ctrl = true },
-                .event = .{ .click = .{ .pressed = .focus_master_return } },
-            },
 
             // swap the focused view with the next/previous
             .{
@@ -501,11 +496,6 @@
                 .keysym = "d",
                 .modifiers = .{ .mod4 = true },
                 .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{ .cmd = "pkill wmenu; wmenu-run -l 24 -N 000000ff" } } } },
-            },
-            .{
-                .keysym = "p",
-                .modifiers = .{ .mod4 = true },
-                .event = .{ .click = .{ .pressed = .{ .spawn_shell = .{ .cmd = "wmenu-run" } } } },
             },
 
             // notification daemon: fnott
