@@ -71,6 +71,9 @@ cmd - m : ~/.config/skhd/layout stack
 cmd + alt - f : ~/.config/skhd/layout float
 cmd + alt - g : yabai -m space --rotate 90
 
+# Float the focused window, or tile it again
+cmd + alt - space : yabai -m window --toggle float
+
 # Sticky, which shows the window on every space, and needs the scripting
 # addition of yabai
 cmd + ctrl - s : yabai -m window --toggle sticky
