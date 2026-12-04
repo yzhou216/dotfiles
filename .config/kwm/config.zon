@@ -336,6 +336,13 @@
             },
 
             // floating/sticky/swallow
+            // Float with Super+Alt+Space, the Super+Shift+Space of dwm, since
+            // Super+F is fullscreen
+            .{
+                .keysym = "space",
+                .modifiers = .{ .mod4 = true, .mod1 = true },
+                .event = .{ .click = .{ .pressed = .toggle_floating } },
+            },
             .{
                 .keysym = "s",
                 .modifiers = .{ .mod4 = true, .ctrl = true },
