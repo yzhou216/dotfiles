@@ -48,7 +48,6 @@ cmd + alt - return : ~/.config/skhd/master swap
 cmd - j : yabai -m window --focus next || yabai -m window --focus first
 cmd - k : yabai -m window --focus prev || yabai -m window --focus last
 cmd + ctrl - h : ~/.config/skhd/master focus
-cmd + ctrl - l : ~/.config/skhd/master focus
 
 # Swap the focused window with the next or previous, wrapping around
 cmd + alt - j : yabai -m window --swap next || yabai -m window --swap first
