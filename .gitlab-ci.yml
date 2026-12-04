@@ -1,0 +1,20 @@
+# Run make check in the check shell of the flake, so that each config is
+# loaded by its program rather than skipped.  The flake.lock is not in the
+# repository, so the job takes nixos-unstable as it is that day, and the
+# warning about the lock file that it does not write names the revisions.
+
+workflow:
+  rules:
+    # Pipelines for merge requests, and for pushes to a branch without one
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+check:
+  image: nixos/nix:2.36.0
+  variables:
+    NIX_CONFIG: experimental-features = nix-command flakes
+  script:
+    - nix develop --no-write-lock-file .#check --command make check
+  interruptible: true

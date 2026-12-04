@@ -12,3 +12,4 @@ flake.*$
 .envrc
 .direnv
 ^/tests$
+^/\.gitlab-ci\.yml$
